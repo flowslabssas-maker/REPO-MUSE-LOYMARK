@@ -21,6 +21,10 @@
     "api/area-andina-share.js": {
       "includeFiles": "private/area-andina*{,/**}",
       "maxDuration": 15
+    },
+    "api/newscience-share.js": {
+      "includeFiles": "private/newscience*{,/**}",
+      "maxDuration": 15
     }
   },
   "headers": [
@@ -39,6 +43,14 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/compartir/newscience/:token/imagen/:asset",
+      "destination": "/api/newscience-share?token=:token&asset=:asset"
+    },
+    {
+      "source": "/compartir/newscience/:token",
+      "destination": "/api/newscience-share?token=:token"
+    },
     {
       "source": "/compartir/area-andina/:token",
       "destination": "/api/area-andina-share?token=:token"

@@ -1,0 +1,19 @@
+@media (max-width: 640px) {
+  header.top {
+    flex-wrap: wrap;
+    padding-inline: 14px;
+  }
+
+  header.top .sp { display: none; }
+  #tabs { padding-inline: 12px; scrollbar-width: thin; }
+  #tabs button { min-height: 44px; }
+  .filters { gap: 8px; padding-inline: 12px; }
+  main#main { padding-inline: 12px; }
+  .g2, .g2b, .g3 { grid-template-columns: minmax(0, 1fr); }
+  .g5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: 12px; overflow-x: auto; }
+  .card .row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 6px; }
+  .card .row > * { min-width: 0; }
+  .posts { grid-template-columns: minmax(0, 1fr); }
+  .cal { max-width: calc(100vw - 24px); max-height: 65svh; overflow: auto; }
+}
