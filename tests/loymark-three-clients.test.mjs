@@ -8,16 +8,17 @@ import xiaomi from '../api/xiaomi.js';
 import areaAndina from '../api/area-andina.js';
 process.env.MUSE_SESSION_SECRET='test-only-loymark-three-clients-secret-32-characters';
 const emails=['jairo.fandino@loymark.com','maria.garcia@mergeto.co','santiago.valencia@loymark.com','santiago.barrera@loymark.com'];
-const clients=['hero','xiaomi','area-andina'];
+const clients=['xiaomi','area-andina'];
 const response=()=>({headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(v){this.body=v;return this},send(v){this.body=v;return this}});
 const req=token=>({method:'GET',url:'/api/auth?action=me',headers:{host:'localhost',cookie:token?'muse_hero_session='+token:''},query:{}});
 
-test('four named accounts see and can open all three clients, including existing sessions',async()=>{
+test('four named accounts keep Xiaomi and Área Andina access and cannot open Hero',async()=>{
  for(const email of emails){
   assert(allowed(email));assert.deepEqual(clientsForEmail(email.toUpperCase()),clients);
   const request=req(createSession(email,'otp'));const me=response();await auth(request,me);
   assert.equal(me.code,200);assert.deepEqual(me.body.clients,clients);assert.equal(me.headers['Cache-Control'],'no-store');
-  for(const route of [hero,xiaomi,areaAndina]){const r=response();await route(request,r);assert.equal(r.code,200,email);}
+  for(const route of [xiaomi,areaAndina]){const r=response();await route(request,r);assert.equal(r.code,200,email);}
+  const retired=response();await hero(request,retired);assert.equal(retired.code,403,email);
  }
  assert.equal(directAllowed('santiago.barrera@loymark.com'),false);
 });
@@ -35,8 +36,8 @@ test('anonymous, tampered and expired sessions cannot open any protected dashboa
 test('other accounts retain their previous isolation',async()=>{
  assert.equal(allowed('unknown@loymark.com'),false);
  assert.deepEqual(clientsForEmail('person@xiaomi.com'),['xiaomi']);
- assert.deepEqual(clientsForEmail('person@hmclcolombia.com'),['hero']);
- assert.deepEqual(clientsForEmail('daniela.hernandez@loymark.com'),['hero','xiaomi']);
+ assert.deepEqual(clientsForEmail('person@hmclcolombia.com'),[]);
+ assert.deepEqual(clientsForEmail('daniela.hernandez@loymark.com'),['xiaomi']);
  for(const email of ['person@xiaomi.com','person@hmclcolombia.com','daniela.hernandez@loymark.com']){
   assert.equal(canAccessClient({email},'area-andina'),false);
   const r=response();await areaAndina(req(createSession(email,'otp')),r);assert.equal(r.code,403);

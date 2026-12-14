@@ -69,14 +69,14 @@ test('OTP send/failure is not access; only successful verification records verif
   } finally { global.fetch=originalFetch; }
 });
 
-test('dashboard records authorized opens only, keeps access available if private storage fails', async () => {
-  const rows=[]; let fail=false;
-  global.fetch=async (_url,opts)=>{ rows.push(JSON.parse(opts.body)); return new Response('',{status:fail?403:201}); };
+test('retired dashboard rejects existing sessions without recording an open', async () => {
+  const rows=[];
+  global.fetch=async (_url,opts)=>{ rows.push(JSON.parse(opts.body)); return new Response('',{status:201}); };
   try {
-    const denied=response(); await hero(request('','', 'GET'),denied); assert.equal(denied.code,401); assert.equal(rows.length,0);
+    const denied=response(); await hero(request('','', 'GET'),denied); assert.equal(denied.code,401);
     const req=request('',{},'GET',sessionCookie(createSession(session.email,'direct')));
-    const ok=response(); await hero(req,ok); assert.equal(ok.code,200); assert.equal(rows[0].action_type,AUDIT_ACTION); assert.equal(ok.headers['X-Hero-Audit-Status'],'recorded');
-    fail=true; const degraded=response(); await hero(req,degraded); assert.equal(degraded.code,200); assert.equal(degraded.headers['X-Hero-Audit-Status'],'unavailable');
+    const retired=response(); await hero(req,retired); assert.equal(retired.code,403);
+    assert.equal(rows.length,0);
   } finally { global.fetch=originalFetch; }
 });
 

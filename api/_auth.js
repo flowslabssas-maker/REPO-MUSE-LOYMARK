@@ -50,8 +50,8 @@ export function clientsForEmail(email) {
   if (!allowed(normalized)) return [];
   if (areaAndinaEmail(normalized)) return ['area-andina'];
   if (xiaomiEmail(normalized)) return ['xiaomi'];
-  if (ALL_CLIENTS_EMAILS.has(normalized)) return ['hero', 'xiaomi', 'area-andina'];
-  return BOTH_CLIENTS_EMAILS.has(normalized) ? ['hero', 'xiaomi'] : ['hero'];
+  if (ALL_CLIENTS_EMAILS.has(normalized)) return ['xiaomi', 'area-andina'];
+  return BOTH_CLIENTS_EMAILS.has(normalized) ? ['xiaomi'] : [];
 }
 
 export function canAccessClient(session, client) {

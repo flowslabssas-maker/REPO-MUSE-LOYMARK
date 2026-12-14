@@ -19,7 +19,7 @@ export default async function handler(request, response) {
   }
 
   const email = normalizeEmail(request.body?.email);
-  if (!allowed(email)) return response.status(403).json({ error: 'Correo no autorizado para HERO.' });
+  if (!allowed(email)) return response.status(403).json({ error: 'Correo no autorizado para Muse Loymark.' });
   try {
     if (action === 'enter' && directAllowed(email)) {
       const cookie = sessionCookie(createSession(email, 'direct'));
